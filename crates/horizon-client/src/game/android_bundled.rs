@@ -21,6 +21,17 @@ use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
+// AppleSkin is bundled as a fixed native module, alongside the existing
+// Horizon-owned Zoom, Minimap, Recipes and SmartF3 modules.
+#[cfg(target_os = "android")]
+include!("../../../../mods/official/appleskin/mixins/appleskin/hud.rs");
+#[cfg(target_os = "android")]
+include!("../../../../mods/official/appleskin/mixins/appleskin/list.rs");
+#[cfg(target_os = "android")]
+include!("../../../../mods/official/appleskin/mixins/appleskin/settings.rs");
+#[cfg(target_os = "android")]
+include!("../../../../mods/official/appleskin/mixins/appleskin/click.rs");
+
 #[cfg(target_os = "android")]
 #[path = "android_bundled/zoom/runtime.rs"]
 pub(super) mod official_zoom;
@@ -1010,6 +1021,7 @@ pub(super) fn native_mods(game: &mut Game<'_>, mods: &mut Vec<NativeMod>) {
         minimap_list::run(&mut *mods);
         recipes_list::run(&mut *mods);
         smartf3_list::run(&mut *mods);
+        official_appleskin_listed(&mut *mods);
     }
 
     ensure_dynamic_mods_loaded(game, true);
@@ -1036,6 +1048,7 @@ pub(super) fn native_settings(game: &mut Game<'_>, mod_id: &str, buttons: &mut V
         minimap_settings::run(&mut *game, mod_id, &mut *buttons);
         recipes_settings::run(&mut *game, mod_id, &mut *buttons);
         smartf3_settings::run(&mut *game, mod_id, &mut *buttons);
+        official_appleskin_page(&mut *game, mod_id, &mut *buttons);
     }
     if !buttons.is_empty() {
         return;
@@ -1268,6 +1281,7 @@ pub(super) fn native_settings_click(game: &mut Game<'_>, mod_id: &str, button: u
         minimap_click::run(&mut *game, mod_id, button);
         recipes_click::run(&mut *game, mod_id, button);
         smartf3_click::run(&mut *game, mod_id, button);
+        official_appleskin_click(&mut *game, mod_id, button);
     }
 
     let features_and_custom = runtime()
@@ -1825,6 +1839,9 @@ pub(super) fn native_hud(
     batch: &mut horizon_client::hud::HudBatch,
     corners: &mut horizon_client::extras_hud::Corners,
 ) {
+    #[cfg(target_os = "android")]
+    appleskin_hud(game, "minecraft:player_health", batch);
+
     ensure_dynamic_mods_loaded(game, false);
     use horizon_client::extras::Corner;
 

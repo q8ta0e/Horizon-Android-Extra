@@ -55,6 +55,19 @@ mod agent;
 mod agent_settings;
 mod allays;
 mod android_bundled;
+
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/appleskin/mixins/appleskin/runtime.rs"]
+pub(crate) mod official_appleskin;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/appleskin/mixins/appleskin/icons.rs"]
+pub(crate) mod official_appleskin_icons;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/appleskin/mixins/appleskin/hunger.rs"]
+mod official_appleskin_hunger;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/appleskin/mixins/appleskin/bar.rs"]
+mod official_appleskin_bar;
 #[cfg(target_os = "android")]
 mod android_input;
 mod armor_stands;

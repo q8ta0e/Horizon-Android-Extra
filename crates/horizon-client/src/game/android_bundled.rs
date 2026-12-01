@@ -21,16 +21,91 @@ use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-// AppleSkin is bundled as a fixed native module, alongside the existing
-// Horizon-owned Zoom, Minimap, Recipes and SmartF3 modules.
 #[cfg(target_os = "android")]
-include!("../../../../mods/official/appleskin/mixins/appleskin/hud.rs");
+#[path = "../../../../mods/official/accurate-block-placement/src/runtime.rs"]
+pub(super) mod accurate_block_placement;
 #[cfg(target_os = "android")]
-include!("../../../../mods/official/appleskin/mixins/appleskin/list.rs");
+#[path = "../../../../mods/official/accurate-block-placement/src/key.rs"]
+mod accurate_block_placement_key;
 #[cfg(target_os = "android")]
-include!("../../../../mods/official/appleskin/mixins/appleskin/settings.rs");
+#[path = "../../../../mods/official/accurate-block-placement/src/list.rs"]
+mod accurate_block_placement_list;
 #[cfg(target_os = "android")]
-include!("../../../../mods/official/appleskin/mixins/appleskin/click.rs");
+#[path = "../../../../mods/official/accurate-block-placement/src/settings.rs"]
+mod accurate_block_placement_settings;
+#[cfg(target_os = "android")]
+#[path = "../../../../mods/official/accurate-block-placement/src/click.rs"]
+mod accurate_block_placement_click;
+#[cfg(target_os = "android")]
+#[path = "../../../../mods/official/accurate-block-placement/src/frame.rs"]
+mod accurate_block_placement_frame;
+#[cfg(target_os = "android")]
+#[path = "../../../../mods/official/connected-textures/src/frame.rs"]
+mod connected_textures_frame;
+#[cfg(target_os = "android")]
+#[path = "../../../../mods/official/connected-textures/src/list.rs"]
+mod connected_textures_list;
+#[cfg(target_os = "android")]
+#[path = "../../../../mods/official/connected-textures/src/settings.rs"]
+mod connected_textures_settings;
+#[cfg(target_os = "android")]
+#[path = "../../../../mods/official/connected-textures/src/click.rs"]
+mod connected_textures_click;
+
+
+// Static mod adapters restored from 0.7.9 + Extra 0.8.0.
+include!("../../../../mods/official/basic-hud/mixins/basic_hud/list.rs");
+include!("../../../../mods/official/basic-hud/mixins/basic_hud/settings.rs");
+include!("../../../../mods/official/basic-hud/mixins/basic_hud/click.rs");
+include!("../../../../mods/official/basic-hud/mixins/basic_hud/hud.rs");
+include!("../../../../mods/official/basic-hud/mixins/basic_hud/tick.rs");
+include!("../../../../mods/official/basic-hud/mixins/basic_hud/frame.rs");
+include!("../../../../mods/official/basic-hud/mixins/basic_hud/key.rs");
+include!("../../../../mods/official/visuality-horizon/mixins/visuality_horizon/tick.rs");
+include!("../../../../mods/official/visuality-horizon/mixins/visuality_horizon/frame.rs");
+include!("../../../../mods/official/visuality-horizon/mixins/visuality_horizon/list.rs");
+include!("../../../../mods/official/visuality-horizon/mixins/visuality_horizon/settings.rs");
+include!("../../../../mods/official/visuality-horizon/mixins/visuality_horizon/settings_click.rs");
+include!("../../../../mods/official/armorhud/mixins/armorhud/list.rs");
+include!("../../../../mods/official/armorhud/mixins/armorhud/settings.rs");
+include!("../../../../mods/official/armorhud/mixins/armorhud/click.rs");
+include!("../../../../mods/official/armorhud/mixins/armorhud/key.rs");
+include!("../../../../mods/official/armorhud/mixins/armorhud/hud.rs");
+include!("../../../../mods/official/jade/mixins/jade/frame.rs");
+include!("../../../../mods/official/jade/mixins/jade/hud.rs");
+include!("../../../../mods/official/jade/mixins/jade/list.rs");
+include!("../../../../mods/official/jade/mixins/jade/settings.rs");
+include!("../../../../mods/official/jade/mixins/jade/settings_click.rs");
+include!("../../../../mods/official/jade/mixins/jade/net_from_client.rs");
+include!("../../../../mods/official/jade/mixins/jade/net_from_server.rs");
+include!("../../../../mods/official/jade/mixins/jade/jade_command.rs");
+include!("../../../../mods/official/jade/mixins/jade/jade_perform_command.rs");
+include!("../../../../mods/official/jade/mixins/jade/jade_perform_console.rs");
+include!("../../../../mods/official/jade/mixins/jade/jade_register_commands.rs");
+include!("../../../../mods/official/jade/mixins/jade/screen_render_post.rs");
+include!("../../../../mods/official/jade/mixins/jade/screen_pressed.rs");
+include!("../../../../mods/official/jade/mixins/jade/screen_released.rs");
+include!("../../../../mods/official/jade/mixins/jade/screen_scrolled.rs");
+include!("../../../../mods/official/jade/mixins/jade/screen_key.rs");
+include!("../../../../mods/official/jade/mixins/jade/screen_typed.rs");
+include!("../../../../mods/official/jade/mixins/jade/resources_reloaded.rs");
+include!("../../../../mods/official/resourcify/mixins/resourcify/listed.rs");
+include!("../../../../mods/official/resourcify/mixins/resourcify/frame.rs");
+include!("../../../../mods/official/carryblock/mixins/carryblock/tick.rs");
+include!("../../../../mods/official/carryblock/mixins/carryblock/hud.rs");
+include!("../../../../mods/official/carryblock/mixins/carryblock/command.rs");
+include!("../../../../mods/official/carryblock/mixins/carryblock/list.rs");
+include!("../../../../mods/official/carryblock/mixins/carryblock/settings.rs");
+include!("../../../../mods/official/carryblock/mixins/carryblock/click.rs");
+include!("../../../../mods/official/customhud/mixins/customhud/hud.rs");
+include!("../../../../mods/official/customhud/mixins/customhud/key.rs");
+include!("../../../../mods/official/customhud/mixins/customhud/mods.rs");
+include!("../../../../mods/official/customhud/mixins/customhud/settings.rs");
+include!("../../../../mods/official/customhud/mixins/customhud/settings_click.rs");
+include!("../../../../mods/official/eatinganimation/mixins/eatinganimation/list.rs");
+include!("../../../../mods/official/veinminer/mixins/veinminer/list.rs");
+include!("../../../../mods/official/rightharvest/mixins/rightharvest/listed.rs");
+
 
 #[cfg(target_os = "android")]
 #[path = "android_bundled/zoom/runtime.rs"]
@@ -920,6 +995,19 @@ fn enchantment_description(ench_id: &str) -> Option<&'static str> {
 // ============================================================================
 
 pub(super) fn native_key(game: &mut Game<'_>, key: &str, pressed: bool) {
+    #[cfg(target_os = "android")]
+    {
+        accurate_block_placement_key::run(&mut *game, key, pressed);
+        super::freecam_hooks::key(&mut *game, key, pressed);
+        super::freelook_hooks::key(&mut *game, key, pressed);
+        super::gyro_hooks::key(&mut *game, key, pressed);
+        super::waypoints_hooks::key(&mut *game, key, pressed);
+        super::punchy::key(&mut *game, key, pressed);
+        armorhud_key(&mut *game, key, pressed);
+        basic_hud_key(&mut *game, key, pressed);
+        open_customhud_settings(&mut *game, key, pressed);
+    }
+
     let _ = (&game, &key, &pressed);
     #[cfg(target_os = "android")]
     {
@@ -981,6 +1069,11 @@ pub(super) fn native_key(game: &mut Game<'_>, key: &str, pressed: bool) {
 }
 
 pub(super) fn native_wheel(game: &mut Game<'_>, steps: f32, claimed: &mut bool) {
+    #[cfg(target_os = "android")]
+    {
+        super::freelook_hooks::wheel(&*game, steps, &mut *claimed);
+    }
+
     let _ = (&game, &steps, &claimed);
     #[cfg(target_os = "android")]
     {
@@ -1014,6 +1107,26 @@ pub(super) fn native_zoom(game: &Game<'_>, zoom: &mut Option<NativeZoom>) {
 }
 
 pub(super) fn native_mods(game: &mut Game<'_>, mods: &mut Vec<NativeMod>) {
+    #[cfg(target_os = "android")]
+    {
+        connected_textures_list::run(&mut *mods);
+        super::mod_appleskin_glue::on_list(&mut *mods);
+        armorhud_listed(&mut *mods);
+        jade_listed(&mut *mods);
+        resourcify_listed(&mut *mods);
+        basic_hud_listed(&mut *mods, &mut *game);
+        visuality_listed(&mut *mods);
+        super::freecam_hooks::list(&mut *mods);
+        super::freelook_hooks::list(&mut *mods);
+        super::gyro_hooks::list(&mut *mods);
+        super::waypoints_hooks::list(&mut *mods);
+        rightharvest_listed(&mut *mods);
+        carryblock_listed(&mut *mods);
+        list_customhud(&*game, &mut *mods);
+        official_eatinganimation_listed(&mut *mods);
+        official_veinminer_listed(&mut *mods);
+    }
+
     let _ = (&game, &mods);
     #[cfg(target_os = "android")]
     {
@@ -1021,7 +1134,6 @@ pub(super) fn native_mods(game: &mut Game<'_>, mods: &mut Vec<NativeMod>) {
         minimap_list::run(&mut *mods);
         recipes_list::run(&mut *mods);
         smartf3_list::run(&mut *mods);
-        official_appleskin_listed(&mut *mods);
     }
 
     ensure_dynamic_mods_loaded(game, true);
@@ -1041,6 +1153,20 @@ pub(super) fn native_mods(game: &mut Game<'_>, mods: &mut Vec<NativeMod>) {
 }
 
 pub(super) fn native_settings(game: &mut Game<'_>, mod_id: &str, buttons: &mut Vec<String>) {
+    #[cfg(target_os = "android")]
+    {
+        connected_textures_settings::run(mod_id, &mut *buttons);
+        super::mod_appleskin_glue::on_settings(&mut *game, mod_id, &mut *buttons);
+        super::freecam_hooks::settings(&mut *game, mod_id, &mut *buttons);
+        super::waypoints_hooks::settings(&mut *game, mod_id, &mut *buttons);
+        armorhud_page(&mut *game, mod_id, &mut *buttons);
+        jade_settings(&mut *game, mod_id, &mut *buttons);
+        basic_hud_page(&mut *game, mod_id, &mut *buttons);
+        visuality_page(&mut *game, mod_id, &mut *buttons);
+        carryblock_page(&mut *game, mod_id, &mut *buttons);
+        customhud_settings(&*game, mod_id, &mut *buttons);
+    }
+
     let _ = (&game, &mod_id, &buttons);
     #[cfg(target_os = "android")]
     {
@@ -1048,7 +1174,6 @@ pub(super) fn native_settings(game: &mut Game<'_>, mod_id: &str, buttons: &mut V
         minimap_settings::run(&mut *game, mod_id, &mut *buttons);
         recipes_settings::run(&mut *game, mod_id, &mut *buttons);
         smartf3_settings::run(&mut *game, mod_id, &mut *buttons);
-        official_appleskin_page(&mut *game, mod_id, &mut *buttons);
     }
     if !buttons.is_empty() {
         return;
@@ -1274,6 +1399,20 @@ pub(super) fn native_settings(game: &mut Game<'_>, mod_id: &str, buttons: &mut V
 }
 
 pub(super) fn native_settings_click(game: &mut Game<'_>, mod_id: &str, button: usize) {
+    #[cfg(target_os = "android")]
+    {
+        connected_textures_click::run(mod_id, button);
+        super::mod_appleskin_glue::on_click(&mut *game, mod_id, button);
+        super::freecam_hooks::click(&mut *game, mod_id, button);
+        super::waypoints_hooks::settings_click(&mut *game, mod_id, button);
+        armorhud_click(&mut *game, mod_id, button);
+        jade_settings_click(&mut *game, mod_id, button);
+        basic_hud_click(&mut *game, mod_id, button);
+        visuality_click(&mut *game, mod_id, button);
+        carryblock_click(&mut *game, mod_id, button);
+        customhud_settings_click(&mut *game, mod_id, button);
+    }
+
     let _ = (&game, &mod_id, &button);
     #[cfg(target_os = "android")]
     {
@@ -1281,7 +1420,6 @@ pub(super) fn native_settings_click(game: &mut Game<'_>, mod_id: &str, button: u
         minimap_click::run(&mut *game, mod_id, button);
         recipes_click::run(&mut *game, mod_id, button);
         smartf3_click::run(&mut *game, mod_id, button);
-        official_appleskin_click(&mut *game, mod_id, button);
     }
 
     let features_and_custom = runtime()
@@ -1604,6 +1742,21 @@ pub(super) fn native_minimap(game: &Game<'_>, minimap: &mut Option<NativeMinimap
 }
 
 pub(super) fn native_frame(game: &mut Game<'_>, elapsed: Duration) {
+    #[cfg(target_os = "android")]
+    {
+        accurate_block_placement_frame::run(&mut *game);
+        super::freecam_hooks::frame(&*game, elapsed);
+        super::freelook_hooks::frame(&mut *game);
+        super::gyro_hooks::frame(&mut *game, elapsed);
+        super::waypoints_hooks::frame(&mut *game);
+        connected_textures_frame::run(&mut *game);
+        jade_frame(&mut *game);
+        resourcify_frame(&mut *game);
+        basic_hud_frame(&mut *game, elapsed);
+        visuality_frame(&mut *game);
+        official_worldmap_frame(&mut *game);
+    }
+
     let _ = (&game, &elapsed);
     #[cfg(target_os = "android")]
     {
@@ -1620,6 +1773,12 @@ pub(super) fn native_panel_event(game: &mut Game<'_>, mod_id: &str, event: &Nati
 }
 
 pub(super) fn native_command(game: &mut Game<'_>, command: &str, ran: &mut bool) {
+    #[cfg(target_os = "android")]
+    {
+        jade_command(&mut *game, command, &mut *ran);
+        carryblock_command(&mut *game, command, &mut *ran);
+    }
+
     let _ = (&game, &command, &ran);
     #[cfg(target_os = "android")]
     {
@@ -1679,7 +1838,44 @@ pub(super) fn native_command(game: &mut Game<'_>, command: &str, ran: &mut bool)
     }
 }
 
+#[cfg(target_os = "android")]
+fn accurate_block_placement_tick(game: &mut Game<'_>) {
+    use accurate_block_placement as abp;
+    let Some(player) = game.player.as_ref().map(|p| [p.position.x, p.position.y, p.position.z]) else {
+        abp::reset();
+        return;
+    };
+    let hand = if game.held().is_some() { Hand::Main } else { Hand::Off };
+    for sample in abp::due((game.yaw, game.pitch)) {
+        if !abp::still_fresh(&sample, player) { continue; }
+        let hit = Hit { pos: sample.pos, face: sample.face, point: sample.point };
+        let placed_at = sample.placement();
+        let before = game.world.block(placed_at[0], placed_at[1], placed_at[2]);
+        let held_before = game.with_hand(hand, |g| g.held().map(|stack| stack.count));
+        let used = game.with_hand(hand, |g| g.use_hand(Some(&hit)));
+        if matches!(used, Ok(true)) {
+            game.use_delay = 4;
+            if !game.use_failed {
+                let after = game.world.block(placed_at[0], placed_at[1], placed_at[2]);
+                let held_after = game.with_hand(hand, |g| g.held().map(|stack| stack.count));
+                let consumed = held_after < held_before;
+                if after != before || consumed || game.creative { abp::placed(&sample, placed_at, player); }
+            }
+        }
+    }
+}
+
 pub(super) fn native_tick(game: &mut Game<'_>) {
+    #[cfg(target_os = "android")]
+    {
+        accurate_block_placement_tick(&mut *game);
+        super::freecam_hooks::tick(&mut *game);
+        super::punchy::tick(&mut *game);
+        basic_hud_tick(&mut *game);
+        visuality_tick(&mut *game);
+        carryblock_tick(&mut *game);
+    }
+
     ensure_dynamic_mods_loaded(game, false);
     let mut play_thunder: Option<([f64; 3], f32, f32, i32)> = None;
     let mut want_fullbright: Option<f32> = None;
@@ -1840,7 +2036,17 @@ pub(super) fn native_hud(
     corners: &mut horizon_client::extras_hud::Corners,
 ) {
     #[cfg(target_os = "android")]
-    appleskin_hud(game, "minecraft:player_health", batch);
+    {
+        super::freecam_hooks::hud(game, batch);
+        super::waypoints_hooks::hud(game, batch);
+        armorhud_hud(game, batch, corners);
+        jade_hud(game, batch);
+        basic_hud_draw(game, batch, corners);
+        appleskin_hud(game, "minecraft:player_health", batch);
+        carryblock_hud(game, batch, corners);
+        draw_customhud(game, batch);
+        official_worldmap_hud(&*game, batch);
+    }
 
     ensure_dynamic_mods_loaded(game, false);
     use horizon_client::extras::Corner;

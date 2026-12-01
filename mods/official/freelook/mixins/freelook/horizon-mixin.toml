@@ -5,7 +5,7 @@ priority = 100
 
 # Hooks two of the game's own functions, so it builds only on this commit.
 [compatibility]
-horizon_revision = "0000000000000000000000000000000000000000"
+horizon_revision = "a4911819616385e3e8296b8957e7f60e8a217949"
 
 [[module]]
 id = "runtime"

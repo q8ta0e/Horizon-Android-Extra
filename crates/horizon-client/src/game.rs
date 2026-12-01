@@ -56,18 +56,110 @@ mod agent_settings;
 mod allays;
 mod android_bundled;
 
+// Static mod modules restored from Horizon 0.7.9 and Starling Extra 0.8.0.
 #[cfg(target_os = "android")]
-#[path = "../../../mods/official/appleskin/mixins/appleskin/runtime.rs"]
-pub(crate) mod official_appleskin;
+#[path = "../../../mods/official/basic-hud/mixins/basic_hud/runtime.rs"]
+mod basic_hud;
 #[cfg(target_os = "android")]
-#[path = "../../../mods/official/appleskin/mixins/appleskin/icons.rs"]
-pub(crate) mod official_appleskin_icons;
+#[path = "../../../mods/official/basic-hud/mixins/basic_hud/players.rs"]
+mod basic_hud_players;
 #[cfg(target_os = "android")]
-#[path = "../../../mods/official/appleskin/mixins/appleskin/hunger.rs"]
-mod official_appleskin_hunger;
+#[path = "../../../mods/official/basic-hud/mixins/basic_hud/i18n.rs"]
+mod basic_hud_i18n;
 #[cfg(target_os = "android")]
-#[path = "../../../mods/official/appleskin/mixins/appleskin/bar.rs"]
-mod official_appleskin_bar;
+#[path = "../../../mods/official/basic-hud/mixins/basic_hud/data_logic.rs"]
+mod basic_hud_logic;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/basic-hud/mixins/basic_hud/data.rs"]
+mod basic_hud_data;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/basic-hud/mixins/basic_hud/render.rs"]
+mod basic_hud_render;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/basic-hud/mixins/basic_hud/editor.rs"]
+mod basic_hud_editor;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/basic-hud/mixins/basic_hud/tab.rs"]
+mod basic_hud_tab;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/basic-hud/mixins/basic_hud/recent_pickups.rs"]
+mod basic_hud_recent_pickups;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/basic-hud/mixins/basic_hud/pickup_data.rs"]
+mod basic_hud_pickup_data;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/visuality-horizon/mixins/visuality_horizon/game_glue.rs"]
+mod visuality_horizon;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/appleskin-horizon/mixins/appleskin_horizon/runtime.rs"]
+mod mod_appleskin;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/appleskin-horizon/mixins/appleskin_horizon/glue.rs"]
+mod mod_appleskin_glue;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/freecam/mixins/freecam/runtime.rs"]
+mod freecam;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/freecam/android.rs"]
+pub(crate) mod freecam_hooks;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/freelook/mixins/freelook/runtime.rs"]
+mod freelook;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/freelook/android.rs"]
+pub(super) mod freelook_hooks;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/gyro/android.rs"]
+pub(super) mod gyro_hooks;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/waypoints/mixins/waypoints/runtime.rs"]
+mod waypoints_mod;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/waypoints/android.rs"]
+pub(super) mod waypoints_hooks;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/punchy/mixins/punchy/runtime.rs"]
+mod punchy;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/punchy/mixins/punchy/geometry.rs"]
+mod punchy_geometry;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/armorhud/mixins/armorhud/runtime.rs"]
+mod armorhud;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/jade/mixins/jade/jade.rs"]
+mod jade;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/jade/mixins/jade/jade_theme.rs"]
+mod jade_theme;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/jade/mixins/jade/jade_config.rs"]
+mod jade_config;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/resourcify/mixins/resourcify/runtime.rs"]
+mod native_resourcify;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/resourcify/mixins/resourcify/ui.rs"]
+mod native_resourcify_ui;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/carryblock/mixins/carryblock/runtime.rs"]
+mod carryblock;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/carryblock/mixins/carryblock/native.rs"]
+mod carryblock_native;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/customhud/mixins/customhud/runtime.rs"]
+mod customhud;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/customhud/mixins/customhud/screen.rs"]
+mod customhud_screen;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/rightharvest/mixins/rightharvest/runtime.rs"]
+mod native_rightharvest;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/veinminer/mixins/veinminer/runtime.rs"]
+mod veinminer;
+
 #[cfg(target_os = "android")]
 mod android_input;
 mod armor_stands;

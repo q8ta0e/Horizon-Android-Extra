@@ -4,7 +4,7 @@ version = "0.1.2"
 priority = 100
 
 [compatibility]
-horizon_revision = "0000000000000000000000000000000000000000"
+horizon_revision = "81ae4a7d8f27d38e5cabbdcda0a06b2c4b000045"
 
 [[crate]]
 id = "engine"
@@ -36,20 +36,6 @@ kind = "HEAD"
 target = "horizon_client::game::native_hooks::Game<'_>::native_settings_click"
 helper = "click.rs"
 bindings = [{ name="game", ty="&crate::game::Game<'_>", value="&*self" },{ name="mod_id", ty="&str", value="mod_id" },{ name="button", ty="usize", value="button" }]
-
-[[injection]]
-id = "sliders"
-kind = "HEAD"
-target = "horizon_client::game::native_hooks::Game<'_>::native_settings_sliders"
-helper = "sliders.rs"
-bindings = [{ name="game", ty="&crate::game::Game<'_>", value="&*self" },{ name="mod_id", ty="&str", value="mod_id" },{ name="sliders", ty="&mut Vec<horizon_client_render::mod_list::NativeSlider>", value="&mut *sliders" }]
-
-[[injection]]
-id = "slider"
-kind = "HEAD"
-target = "horizon_client::game::native_hooks::Game<'_>::native_settings_slider"
-helper = "slider.rs"
-bindings = [{ name="game", ty="&crate::game::Game<'_>", value="&*self" },{ name="mod_id", ty="&str", value="mod_id" },{ name="slider", ty="usize", value="slider" },{ name="value", ty="f32", value="value" },{ name="finished", ty="bool", value="finished" }]
 
 [[injection]]
 id = "tick"
@@ -106,14 +92,3 @@ kind = "HEAD"
 target = "horizon_client::game::remote::Game<'_>::remote_mining"
 helper = "mining.rs"
 bindings = [{ name="game", ty="&crate::game::Game<'_>", value="&*self" },{ name="start", ty="bool", value="start" }]
-
-# Drop Punchy's cached animation clips after an in-game resource-pack reload.
-[[injection]]
-id = "animations-reloaded"
-kind = "HEAD"
-hook = "client_resources_reloaded"
-hook_version = 1
-helper = "resources_reloaded.rs"
-bindings = [
-  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
-]

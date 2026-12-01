@@ -5,7 +5,7 @@ priority = 100
 
 # The commit this was tested on. Must match compatibility.json.
 [compatibility]
-horizon_revision = "0000000000000000000000000000000000000000"
+horizon_revision = "c9d474dd9116e84c243f8992d75c11314df56f06"
 
 # runtime.rs is added to the game as the module crate::game::armorhud
 [[module]]

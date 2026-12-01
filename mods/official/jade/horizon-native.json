@@ -1,9 +1,9 @@
 {
   "game": "26.3",
   "hooks": 359,
-  "horizon": "0000000000000000000000000000000000000000",
+  "horizon": "6475f62f3c834b7489e1816bf47f47ea5eb2b879",
   "id": "jade",
-  "mixins": "ddd9700b21997c95d95ac6ee5ecafe3830cf622a",
+  "mixins": "e8cd0aa38cffef49cb2e088ef716baa107148c02",
   "schema": 1,
   "version": "26.3.6"
 }

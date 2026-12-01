@@ -5,7 +5,7 @@ priority = 100
 
 # The Horizon commit this bundle was built and tested on.
 [compatibility]
-horizon_revision = "0000000000000000000000000000000000000000"
+horizon_revision = "6475f62f3c834b7489e1816bf47f47ea5eb2b879"
 
 # Jade (snownee.jade, Jade-mc26.3-Fabric-26.3.5): the look-at overlay and its plugin registry.
 [[module]]

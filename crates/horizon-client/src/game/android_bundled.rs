@@ -1754,7 +1754,6 @@ pub(super) fn native_frame(game: &mut Game<'_>, elapsed: Duration) {
         resourcify_frame(&mut *game);
         basic_hud_frame(&mut *game, elapsed);
         visuality_frame(&mut *game);
-        official_worldmap_frame(&mut *game);
     }
 
     let _ = (&game, &elapsed);
@@ -2045,7 +2044,6 @@ pub(super) fn native_hud(
         appleskin_hud(game, "minecraft:player_health", batch);
         carryblock_hud(game, batch, corners);
         draw_customhud(game, batch);
-        official_worldmap_hud(&*game, batch);
     }
 
     ensure_dynamic_mods_loaded(game, false);

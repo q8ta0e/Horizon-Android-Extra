@@ -131,15 +131,6 @@ pub(super) mod waypoints_hooks;
 #[path = "../../../mods/official/armorhud/mixins/armorhud/runtime.rs"]
 mod armorhud;
 #[cfg(target_os = "android")]
-#[path = "../../../mods/official/jade/mixins/jade/jade.rs"]
-mod jade;
-#[cfg(target_os = "android")]
-#[path = "../../../mods/official/jade/mixins/jade/jade_theme.rs"]
-mod jade_theme;
-#[cfg(target_os = "android")]
-#[path = "../../../mods/official/jade/mixins/jade/jade_config.rs"]
-mod jade_config;
-#[cfg(target_os = "android")]
 #[path = "../../../mods/official/resourcify/mixins/resourcify/runtime.rs"]
 mod native_resourcify;
 #[cfg(target_os = "android")]

@@ -5,8 +5,8 @@
 //! zero "Try again" dialogs, and full support for authentic per-mod Settings, HUD overlays,
 //! tooltips, Wrench block rotation & machine dismantling, Veinminer BFS ore harvesting with
 //! real item drops, TreeFall/Chop! tree felling with leaf decay, RightClickHarvest crop
-//! harvesting & replanting, AppleSkin saturation/hunger HUD & tooltips, LookAt/Jade top-center
-//! block inspection, Fullbright gamma & cave lighting, Carry Block, Keystrokes, FPS Counter,
+//! harvesting & replanting, AppleSkin saturation/hunger HUD & tooltips, Fullbright gamma & cave lighting,
+//! Carry Block, Keystrokes, FPS Counter,
 //! Coordinates HUD, Armor Status, Enchantment Hints, ShulkerPeek, Toggle Sprint, and
 //! ImmersiveThunder acoustics & camera rumble.
 
@@ -82,42 +82,6 @@ include!("../../../../mods/official/armorhud/mixins/armorhud/click.rs");
 include!("../../../../mods/official/armorhud/mixins/armorhud/key.rs");
 #[cfg(target_os = "android")]
 include!("../../../../mods/official/armorhud/mixins/armorhud/hud.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/jade/mixins/jade/frame.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/jade/mixins/jade/hud.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/jade/mixins/jade/list.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/jade/mixins/jade/settings.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/jade/mixins/jade/settings_click.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/jade/mixins/jade/net_from_client.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/jade/mixins/jade/net_from_server.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/jade/mixins/jade/jade_command.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/jade/mixins/jade/jade_perform_command.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/jade/mixins/jade/jade_perform_console.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/jade/mixins/jade/jade_register_commands.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/jade/mixins/jade/screen_render_post.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/jade/mixins/jade/screen_pressed.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/jade/mixins/jade/screen_released.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/jade/mixins/jade/screen_scrolled.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/jade/mixins/jade/screen_key.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/jade/mixins/jade/screen_typed.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/jade/mixins/jade/resources_reloaded.rs");
 #[cfg(target_os = "android")]
 include!("../../../../mods/official/resourcify/mixins/resourcify/listed.rs");
 #[cfg(target_os = "android")]
@@ -1151,7 +1115,6 @@ pub(super) fn native_mods(game: &mut Game<'_>, mods: &mut Vec<NativeMod>) {
         smartf3_list::run(&mut *mods);
         official_appleskin_listed(&mut *mods);
         armorhud_listed(&mut *mods);
-        jade_listed(&mut *mods);
         resourcify_listed(&mut *mods);
         basic_hud_listed(&mut *mods, &mut *game);
         visuality_listed(&mut *mods);
@@ -1196,7 +1159,6 @@ pub(super) fn native_settings(game: &mut Game<'_>, mod_id: &str, buttons: &mut V
         super::freecam_hooks::settings(&mut *game, mod_id, &mut *buttons);
         super::waypoints_hooks::settings(&mut *game, mod_id, &mut *buttons);
         armorhud_page(&mut *game, mod_id, &mut *buttons);
-        jade_settings(&mut *game, mod_id, &mut *buttons);
         basic_hud_page(&mut *game, mod_id, &mut *buttons);
         visuality_page(&mut *game, mod_id, &mut *buttons);
         carryblock_page(&mut *game, mod_id, &mut *buttons);
@@ -1271,18 +1233,6 @@ pub(super) fn native_settings(game: &mut Game<'_>, mod_id: &str, buttons: &mut V
             "Held food restoration preview: {}",
             on_off(held_preview)
         ));
-        return;
-    }
-
-    if m.features.contains("jade_hud") {
-        let show_hud = setting_bool(game, mod_id, "show_hud", true);
-        let show_states = setting_bool(game, mod_id, "show_states", true);
-        let show_rim = setting_bool(game, mod_id, "show_rim", true);
-        let reach = setting_u32(game, mod_id, "reach", 6);
-        buttons.push(format!("Target info HUD: {}", on_off(show_hud)));
-        buttons.push(format!("Show block state properties: {}", on_off(show_states)));
-        buttons.push(format!("Highlight targeted block outline: {}", on_off(show_rim)));
-        buttons.push(format!("Inspection reach: {reach} blocks"));
         return;
     }
 
@@ -1439,7 +1389,6 @@ pub(super) fn native_settings_click(game: &mut Game<'_>, mod_id: &str, button: u
         super::freecam_hooks::click(&mut *game, mod_id, button);
         super::waypoints_hooks::settings_click(&mut *game, mod_id, button);
         armorhud_click(&mut *game, mod_id, button);
-        jade_settings_click(&mut *game, mod_id, button);
         basic_hud_click(&mut *game, mod_id, button);
         visuality_click(&mut *game, mod_id, button);
         carryblock_click(&mut *game, mod_id, button);
@@ -1528,25 +1477,6 @@ pub(super) fn native_settings_click(game: &mut Game<'_>, mod_id: &str, button: u
             }
             2 => {
                 toggle_setting_bool(game, mod_id, "held_food_preview", true);
-            }
-            _ => {}
-        }
-        return;
-    }
-
-    if features.contains("jade_hud") {
-        match button {
-            0 => {
-                toggle_setting_bool(game, mod_id, "show_hud", true);
-            }
-            1 => {
-                toggle_setting_bool(game, mod_id, "show_states", true);
-            }
-            2 => {
-                toggle_setting_bool(game, mod_id, "show_rim", true);
-            }
-            3 => {
-                cycle_u32(game, mod_id, "reach", &[5, 6, 8, 12], 6);
             }
             _ => {}
         }
@@ -1777,7 +1707,6 @@ pub(super) fn native_frame(game: &mut Game<'_>, elapsed: Duration) {
         super::freelook_hooks::frame(&mut *game);
         super::gyro_hooks::frame(&mut *game, elapsed);
         super::waypoints_hooks::frame(&mut *game);
-        jade_frame(&mut *game);
         resourcify_frame(&mut *game);
         basic_hud_frame(&mut *game, elapsed);
         visuality_frame(&mut *game);
@@ -1797,7 +1726,6 @@ pub(super) fn native_command(game: &mut Game<'_>, command: &str, ran: &mut bool)
     #[cfg(target_os = "android")]
     {
         smartf3_command::run(&mut *game, command, &mut *ran);
-        jade_command(&mut *game, command, &mut *ran);
         carryblock_command(&mut *game, command, &mut *ran);
         itemnew_command(&mut *game, command, &mut *ran);
     }
@@ -2030,7 +1958,6 @@ pub(super) fn native_hud(
         super::freecam_hooks::hud(game, batch);
         super::waypoints_hooks::hud(game, batch);
         armorhud_hud(game, batch, corners);
-        jade_hud(game, batch);
         basic_hud_draw(game, batch, corners);
         carryblock_hud(game, batch, corners);
         draw_customhud(game, batch);
@@ -2075,55 +2002,6 @@ pub(super) fn native_hud(
     }
 
     for m in active_mods {
-        // 1. LookAt / Jade / BlockScope top-center block inspector card
-        if m.features.contains("jade_hud") && setting_bool(game, &m.id, "show_hud", true) {
-            let reach = setting_u32(game, &m.id, "reach", 6) as f64;
-            if let Some((eye, dir)) = game.aim() {
-                if let Some(hit) = game.clip_ray(eye, dir, reach) {
-                    let block_name = game.native_block(hit.pos);
-                    if block_name != "minecraft:air" {
-                        let (ns, raw_id) = block_name
-                            .split_once(':')
-                            .unwrap_or(("minecraft", &block_name));
-                        let pretty = horizon_client::jar_transpiler::title_case_id(raw_id);
-                        let mut prop_parts = Vec::new();
-                        if setting_bool(game, &m.id, "show_states", true) {
-                            for prop_key in ["facing", "axis", "age", "lit", "power", "level", "half", "open"] {
-                                if let Some(val) = game.native_block_property(hit.pos, prop_key) {
-                                    prop_parts.push(format!("{prop_key}: {val}"));
-                                }
-                            }
-                        }
-                        let line1 = format!(
-                            "{pretty} ({}, {}, {})",
-                            hit.pos[0], hit.pos[1], hit.pos[2]
-                        );
-                        let line2 = if prop_parts.is_empty() {
-                            horizon_client::jar_transpiler::title_case_id(ns)
-                        } else {
-                            format!(
-                                "{} • {}",
-                                horizon_client::jar_transpiler::title_case_id(ns),
-                                prop_parts.join(" | ")
-                            )
-                        };
-                        let w = game
-                            .native_text_width(&line1)
-                            .max(game.native_text_width(&line2))
-                            + 16.0;
-                        let h = 28.0;
-                        let x = (screen_w - w) * 0.5;
-                        let y = 6.0;
-                        game.native_fill(batch, [x, y, w, h], 0xAA12101B);
-                        game.native_fill(batch, [x, y, w, 1.5], 0xFF80CBC4);
-                        game.native_text(batch, &line1, [x + 8.0, y + 4.0], 0xFFFFFF, true);
-                        game.native_text(batch, &line2, [x + 8.0, y + 16.0], 0x80CBC4, true);
-                    }
-                }
-            }
-            continue;
-        }
-
         // 2. AppleSkin Saturation & Held Food Restoration HUD
         if m.features.contains("appleskin_hud") && setting_bool(game, &m.id, "saturation_hud", true) {
             if let Some(p) = &game.player {
@@ -2324,94 +2202,11 @@ pub(super) fn native_hud(
     }
 }
 
-#[cfg(target_os = "android")]
-pub(super) fn native_client_resources_reloaded(game: &mut Game<'_>) {
-    jade_resources_reloaded(game);
-}
-
-#[cfg(target_os = "android")]
-pub(super) fn native_screen_render_post(
-    game: &Game<'_>,
-    batch: &mut horizon_client::hud::HudBatch,
-    screen: &NativeScreenView<'_>,
-) {
-    jade_screen_render_post(game, batch, screen);
-}
-
-#[cfg(target_os = "android")]
-pub(super) fn native_screen_mouse_button_pressed_pre(
-    game: &Game<'_>, screen: &NativeScreenView<'_>, button: i32,
-    modifiers: u32, canceled: &mut bool,
-) {
-    jade_screen_pressed(game, screen, button, modifiers, canceled);
-}
-
-#[cfg(target_os = "android")]
-pub(super) fn native_screen_mouse_button_released_pre(
-    game: &Game<'_>, screen: &NativeScreenView<'_>, canceled: &mut bool,
-) {
-    jade_screen_released(game, screen, canceled);
-}
-
-#[cfg(target_os = "android")]
-pub(super) fn native_screen_mouse_scrolled_pre(
-    game: &Game<'_>, screen: &NativeScreenView<'_>, scroll: [f64; 2],
-    modifiers: u32, canceled: &mut bool,
-) {
-    jade_screen_scrolled(game, screen, scroll, modifiers, canceled);
-}
-
-#[cfg(target_os = "android")]
-pub(super) fn native_screen_key_pressed_pre(
-    game: &Game<'_>, screen: &NativeScreenView<'_>, key: &str, repeat: bool,
-    modifiers: u32, canceled: &mut bool,
-) {
-    jade_screen_key(game, screen, key, repeat, modifiers, canceled);
-}
-
-#[cfg(target_os = "android")]
-pub(super) fn native_screen_char_typed_pre(
-    game: &Game<'_>, screen: &NativeScreenView<'_>, c: char, canceled: &mut bool,
-) {
-    jade_screen_typed(game, screen, c, canceled);
-}
-
-#[cfg(target_os = "android")]
-pub(super) fn native_register_commands(commands: &mut Vec<super::native_server::NativeCommand>) {
-    jade_register_commands(commands);
-}
-
-#[cfg(target_os = "android")]
-pub(super) fn native_perform_command(
-    game: &mut Game<'_>, player: &super::native_server::NativeServerPlayer,
-    command: &str, ran: &mut bool,
-) {
-    jade_perform_command(game, player, command, ran);
-}
-
-#[cfg(target_os = "android")]
-pub(super) fn native_perform_console_command(game: &mut Game<'_>, command: &str, ran: &mut bool) {
-    jade_perform_console(game, command, ran);
-}
-
-#[cfg(target_os = "android")]
-pub(super) fn native_net_from_client(game: &mut Game<'_>, player: u128, channel: &str, data: &[u8]) {
-    jade_net_from_client(game, player, channel, data);
-}
-
-#[cfg(target_os = "android")]
-pub(super) fn native_net_from_server(channel: &str, data: &[u8]) {
-    jade_net_from_server(channel, data);
-}
-
-
 pub(super) fn native_tooltip(
     game: &Game<'_>,
     stack: &horizon_client::items::ItemStack,
     lines: &mut Vec<(horizon_client::text::Text, u32)>,
 ) {
-    let jade_lines = super::jade::item_tooltip(game, stack, std::mem::take(lines));
-    lines.extend(jade_lines);
     ensure_dynamic_mods_loaded(game, false);
     let Ok(guard) = runtime().lock() else {
         return;
@@ -3030,7 +2825,7 @@ pub(super) fn native_destroy_block(
 
 pub(super) fn native_visuals(
     game: &Game<'_>,
-    rims: &mut Vec<NativeBlockRim>,
+    _rims: &mut Vec<NativeBlockRim>,
     lights: &mut Vec<NativeColoredLight>,
 ) {
     let Ok(guard) = runtime().lock() else {
@@ -3084,24 +2879,6 @@ pub(super) fn native_visuals(
                 radius: 15.0,
                 intensity: 1.0,
             });
-        }
-    }
-
-    // 3. LookAt / Jade / BlockScope targeted block rim highlight
-    if let Some(jade_mod) = guard.mods.values().find(|m| {
-        game.native_on(&m.id)
-            && m.features.contains("jade_hud")
-            && setting_bool(game, &m.id, "show_rim", true)
-    }) {
-        let reach = setting_u32(game, &jade_mod.id, "reach", 6) as f64;
-        if let Some((eye, dir)) = game.aim() {
-            if let Some(hit) = game.clip_ray(eye, dir, reach) {
-                rims.push(NativeBlockRim {
-                    pos: hit.pos,
-                    argb: 0xCC80CBC4,
-                    width: 2.2,
-                });
-            }
         }
     }
 }

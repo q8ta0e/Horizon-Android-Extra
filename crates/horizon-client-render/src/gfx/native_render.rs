@@ -15,6 +15,10 @@ mod generated;
 pub use generated::{
     HandDrawnEvent, RenderHooks, RenderNeedsEvent, WorldDrawnEvent, WorldWarpEvent,
 };
+
+#[cfg(target_os = "android")]
+#[path = "../../../../mods/official/visuality-horizon/mixins/visuality_horizon/render_glue.rs"]
+pub mod visuality_horizon;
 pub use wgpu;
 
 static RENDERERS: OnceLock<Box<[&'static dyn RenderHooks]>> = OnceLock::new();
@@ -92,6 +96,8 @@ pub struct RenderNeeds {
 #[inline(never)]
 pub fn native_world_drawn(world: &mut WorldDrawn<'_>) {
     generated::dispatch_world_drawn(RENDERERS.get().map_or(&[], |renderers| renderers), world);
+    #[cfg(target_os = "android")]
+    visuality_horizon::world_drawn(world);
 }
 
 #[inline(never)]
@@ -102,6 +108,8 @@ pub fn native_hand_drawn(hand: &mut HandDrawn<'_>) {
 #[inline(never)]
 pub fn native_render_needs(needs: &mut RenderNeeds) {
     generated::dispatch_render_needs(RENDERERS.get().map_or(&[], |renderers| renderers), needs);
+    #[cfg(target_os = "android")]
+    visuality_horizon::render_needs(needs);
 }
 
 pub fn render_needs() -> RenderNeeds {

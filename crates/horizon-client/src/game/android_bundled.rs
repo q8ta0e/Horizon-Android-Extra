@@ -33,12 +33,6 @@ include!("../../../../mods/official/appleskin/mixins/appleskin/click.rs");
 
 // Static adapters ported from the supplied 0.7.9 declarations and selected patch mods.
 #[cfg(target_os = "android")]
-include!("../../../../mods/official/chatheads/mixins/chatheads/list.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/chatheads/mixins/chatheads/settings.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/chatheads/mixins/chatheads/click.rs");
-#[cfg(target_os = "android")]
 include!("../../../../mods/official/itemnew/mixins/itemnew/list.rs");
 #[cfg(target_os = "android")]
 include!("../../../../mods/official/itemnew/mixins/itemnew/settings.rs");
@@ -48,20 +42,6 @@ include!("../../../../mods/official/itemnew/mixins/itemnew/click.rs");
 include!("../../../../mods/official/itemnew/mixins/itemnew/command.rs");
 #[cfg(target_os = "android")]
 include!("../../../../mods/official/itemnew/mixins/itemnew/tick.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/basic-hud/mixins/basic_hud/list.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/basic-hud/mixins/basic_hud/settings.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/basic-hud/mixins/basic_hud/click.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/basic-hud/mixins/basic_hud/hud.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/basic-hud/mixins/basic_hud/tick.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/basic-hud/mixins/basic_hud/frame.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/basic-hud/mixins/basic_hud/key.rs");
 #[cfg(target_os = "android")]
 include!("../../../../mods/official/visuality-horizon/mixins/visuality_horizon/tick.rs");
 #[cfg(target_os = "android")]
@@ -1008,12 +988,9 @@ pub(super) fn native_key(game: &mut Game<'_>, key: &str, pressed: bool) {
     #[cfg(target_os = "android")]
     {
         zoom_key::run(&mut *game, key, pressed);
-        super::freecam_hooks::key(&mut *game, key, pressed);
         super::freelook_hooks::key(&mut *game, key, pressed);
-        super::gyro_hooks::key(&mut *game, key, pressed);
         super::waypoints_hooks::key(&mut *game, key, pressed);
         armorhud_key(&mut *game, key, pressed);
-        basic_hud_key(&mut *game, key, pressed);
         open_customhud_settings(&mut *game, key, pressed);
     }
 
@@ -1116,18 +1093,14 @@ pub(super) fn native_mods(game: &mut Game<'_>, mods: &mut Vec<NativeMod>) {
         official_appleskin_listed(&mut *mods);
         armorhud_listed(&mut *mods);
         resourcify_listed(&mut *mods);
-        basic_hud_listed(&mut *mods, &mut *game);
         visuality_listed(&mut *mods);
-        super::freecam_hooks::list(&mut *mods);
         super::freelook_hooks::list(&mut *mods);
-        super::gyro_hooks::list(&mut *mods);
         super::waypoints_hooks::list(&mut *mods);
         carryblock_listed(&mut *mods);
         list_customhud(&*game, &mut *mods);
         official_eatinganimation_listed(&mut *mods);
         rightharvest_listed(&mut *mods);
         official_veinminer_listed(&mut *mods);
-        chatheads_listed(&mut *mods);
         itemnew_listed(&mut *mods);
     }
 
@@ -1156,14 +1129,11 @@ pub(super) fn native_settings(game: &mut Game<'_>, mod_id: &str, buttons: &mut V
         recipes_settings::run(&mut *game, mod_id, &mut *buttons);
         smartf3_settings::run(&mut *game, mod_id, &mut *buttons);
         official_appleskin_page(&mut *game, mod_id, &mut *buttons);
-        super::freecam_hooks::settings(&mut *game, mod_id, &mut *buttons);
         super::waypoints_hooks::settings(&mut *game, mod_id, &mut *buttons);
         armorhud_page(&mut *game, mod_id, &mut *buttons);
-        basic_hud_page(&mut *game, mod_id, &mut *buttons);
         visuality_page(&mut *game, mod_id, &mut *buttons);
         carryblock_page(&mut *game, mod_id, &mut *buttons);
         customhud_settings(&*game, mod_id, &mut *buttons);
-        chatheads_page(&mut *game, mod_id, &mut *buttons);
         itemnew_page(&mut *game, mod_id, &mut *buttons);
     }
     if !buttons.is_empty() {
@@ -1386,14 +1356,11 @@ pub(super) fn native_settings_click(game: &mut Game<'_>, mod_id: &str, button: u
         recipes_click::run(&mut *game, mod_id, button);
         smartf3_click::run(&mut *game, mod_id, button);
         official_appleskin_click(&mut *game, mod_id, button);
-        super::freecam_hooks::click(&mut *game, mod_id, button);
         super::waypoints_hooks::settings_click(&mut *game, mod_id, button);
         armorhud_click(&mut *game, mod_id, button);
-        basic_hud_click(&mut *game, mod_id, button);
         visuality_click(&mut *game, mod_id, button);
         carryblock_click(&mut *game, mod_id, button);
         customhud_settings_click(&mut *game, mod_id, button);
-        chatheads_click(&mut *game, mod_id, button);
         itemnew_click(&mut *game, mod_id, button);
     }
 
@@ -1703,12 +1670,9 @@ pub(super) fn native_frame(game: &mut Game<'_>, elapsed: Duration) {
     #[cfg(target_os = "android")]
     {
         recipes_frame::run(&mut *game);
-        super::freecam_hooks::frame(&*game, elapsed);
         super::freelook_hooks::frame(&mut *game);
-        super::gyro_hooks::frame(&mut *game, elapsed);
         super::waypoints_hooks::frame(&mut *game);
         resourcify_frame(&mut *game);
-        basic_hud_frame(&mut *game, elapsed);
         visuality_frame(&mut *game);
     }
 }
@@ -1787,8 +1751,6 @@ pub(super) fn native_command(game: &mut Game<'_>, command: &str, ran: &mut bool)
 pub(super) fn native_tick(game: &mut Game<'_>) {
     #[cfg(target_os = "android")]
     {
-        super::freecam_hooks::tick(&mut *game);
-        basic_hud_tick(&mut *game);
         visuality_tick(&mut *game);
         carryblock_tick(&mut *game);
         itemnew_tick(&mut *game);
@@ -1955,10 +1917,8 @@ pub(super) fn native_hud(
     #[cfg(target_os = "android")]
     {
         appleskin_hud(game, "minecraft:player_health", batch);
-        super::freecam_hooks::hud(game, batch);
         super::waypoints_hooks::hud(game, batch);
         armorhud_hud(game, batch, corners);
-        basic_hud_draw(game, batch, corners);
         carryblock_hud(game, batch, corners);
         draw_customhud(game, batch);
     }

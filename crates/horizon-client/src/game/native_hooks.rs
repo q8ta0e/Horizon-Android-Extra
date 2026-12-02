@@ -338,9 +338,6 @@ use std::{
 };
 use winit::{event::MouseButton, keyboard::KeyCode};
 
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/basic-hud/mixins/basic_hud/pickup_before.rs");
-
 /// `Level.setBlock`'s flags, for the `native_set_block_property` helpers:
 /// `flags::UPDATE_CLIENTS` as a vanilla crop grows, `flags::UPDATE_ALL` as a
 /// furnace sets its `lit`. Horizon sends every write to players, so
@@ -1692,8 +1689,6 @@ impl Game<'_> {
     /// Selection/F3+T and server-pack reloads share this point; initial startup does not.
     pub(super) fn native_client_resources_reloaded(&mut self) {
         mod_api::dispatch_client_resources_reloaded(self, mod_api::mods());
-        #[cfg(target_os = "android")]
-        super::android_bundled::native_client_resources_reloaded(self);
     }
 
     /// The client made a new level for `dimension` (NeoForge's
@@ -3360,8 +3355,6 @@ impl Game<'_> {
         screen: &NativeScreenView<'_>,
     ) {
         mod_api::dispatch_screen_render_post(self, mod_api::mods(), batch, screen);
-        #[cfg(target_os = "android")]
-        super::android_bundled::native_screen_render_post(self, batch, screen);
     }
 
     /// A mouse button went down over the open screen
@@ -3400,10 +3393,6 @@ impl Game<'_> {
             modifiers,
             canceled,
         );
-        #[cfg(target_os = "android")]
-        super::android_bundled::native_screen_mouse_button_pressed_pre(
-            self, screen, button, modifiers, canceled,
-        );
     }
 
     /// A mouse button went up over the open screen
@@ -3434,8 +3423,6 @@ impl Game<'_> {
             modifiers,
             canceled,
         );
-        #[cfg(target_os = "android")]
-        super::android_bundled::native_screen_mouse_button_released_pre(self, screen, canceled);
     }
 
     /// Before a real held-button movement reaches screen drag handlers.
@@ -3530,10 +3517,6 @@ impl Game<'_> {
             modifiers,
             canceled,
         );
-        #[cfg(target_os = "android")]
-        super::android_bundled::native_screen_mouse_scrolled_pre(
-            self, screen, scroll, modifiers, canceled,
-        );
     }
 
     /// `native_screen_mouse_scrolled_pre` with the game lent mutably, so a
@@ -3605,10 +3588,6 @@ impl Game<'_> {
             modifiers,
             canceled,
         );
-        #[cfg(target_os = "android")]
-        super::android_bundled::native_screen_key_pressed_pre(
-            self, screen, key, repeat, modifiers, canceled,
-        );
     }
 
     /// Before an open screen handles a named key's release (same screen gate as key presses).
@@ -3668,8 +3647,6 @@ impl Game<'_> {
             modifiers,
             canceled,
         );
-        #[cfg(target_os = "android")]
-        super::android_bundled::native_screen_char_typed_pre(self, screen, c, canceled);
     }
 
     pub(super) fn native_screen_text_field_char_typed_pre(
@@ -3801,8 +3778,6 @@ impl Game<'_> {
     /// `native_refresh_commands`. API 8.
     pub(super) fn native_register_commands(&mut self, commands: &mut Vec<NativeCommand>) {
         mod_api::dispatch_register_commands(self, mod_api::mods(), commands);
-        #[cfg(target_os = "android")]
-        super::android_bundled::native_register_commands(commands);
     }
 
     /// A player's command on the server (`Commands.performCommand`),
@@ -3819,8 +3794,6 @@ impl Game<'_> {
         ran: &mut bool,
     ) {
         mod_api::dispatch_perform_command(self, mod_api::mods(), player, command, ran);
-        #[cfg(target_os = "android")]
-        super::android_bundled::native_perform_command(self, player, command, ran);
     }
 
     /// A player takes an item from an armor stand or puts one on it
@@ -4104,8 +4077,6 @@ impl Game<'_> {
     /// before. 99.
     pub(super) fn native_perform_console_command(&mut self, command: &str, ran: &mut bool) {
         mod_api::dispatch_perform_console_command(self, mod_api::mods(), command, ran);
-        #[cfg(target_os = "android")]
-        super::android_bundled::native_perform_console_command(self, command, ran);
     }
 
     /// A server player's ender pearl landed and is about to teleport them
@@ -8280,16 +8251,12 @@ impl Game<'_> {
     /// arrives, with no player's state swapped in. Server-side. API 40.
     pub(super) fn native_net_from_client(&mut self, player: u128, channel: &str, data: &[u8]) {
         mod_api::dispatch_net_from_client(self, mod_api::mods(), player, channel, data);
-        #[cfg(target_os = "android")]
-        super::android_bundled::native_net_from_client(self, player, channel, data);
     }
 
     /// A message from the server on `channel` (`mod_id:name`), whose `data`
     /// is the sender's own bytes. The window's game only. API 40.
     pub(super) fn native_net_from_server(&mut self, channel: &str, data: &[u8]) {
         mod_api::dispatch_net_from_server(self, mod_api::mods(), channel, data);
-        #[cfg(target_os = "android")]
-        super::android_bundled::native_net_from_server(channel, data);
     }
 
     /// A play packet from the server reached the window's game, decoded,
@@ -10553,8 +10520,6 @@ impl Game<'_> {
     }
     /// Whether a native mod keeps the acting player from taking `stack`.
     pub(super) fn native_pickup_refused(&mut self, stack: &ItemStack) -> bool {
-        #[cfg(target_os = "android")]
-        basic_hud_pickup_before(self, stack);
         let player = self.native_acting_id();
         let mut canceled = false;
         self.native_item_picked_up(player, &stack.item, stack.count, &mut canceled);

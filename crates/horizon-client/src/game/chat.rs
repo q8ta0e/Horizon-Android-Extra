@@ -1,17 +1,6 @@
 //! Chat, the command registries and the per-world state behind commands
 //! (game rules, the world clock, difficulty), bound to the game.
 use super::{Game, Screen};
-
-#[cfg(target_os = "android")]
-#[path = "../../../../mods/official/chatheads/mixins/chatheads/runtime.rs"]
-mod native_chatheads;
-#[cfg(target_os = "android")]
-#[path = "../../../../mods/official/chatheads/mixins/chatheads/glue.rs"]
-mod native_chatheads_glue;
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/chatheads/mixins/chatheads/mark.rs");
-#[cfg(target_os = "android")]
-include!("../../../../mods/official/chatheads/mixins/chatheads/heads.rs");
 use horizon_client::{
     chat::{
         Chat, ChatAbilities, ChatAction, ChatScreen, ChatSource, ChatVisibility, Commands,
@@ -1137,8 +1126,6 @@ impl Game<'_> {
 
     /// Chat lines over the HUD (focused while the chat screen is open).
     pub(super) fn draw_chat(&mut self, batch: &mut HudBatch) {
-        #[cfg(target_os = "android")]
-        chatheads_mark(self);
         let focused = self.screen == Screen::Chat;
         if self.ui.hide_gui && !focused {
             return;
@@ -1155,8 +1142,6 @@ impl Game<'_> {
             .chat
             .draw(batch, &self.gui.atlas, self.ticks, focused);
         batch.height = original_height;
-        #[cfg(target_os = "android")]
-        chatheads_heads((), self, batch);
     }
     /// `HoverEvent.EntityTooltipInfo.getTooltipLines`: the name when the
     /// event has one, the entity type and the UUID.

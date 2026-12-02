@@ -11,10 +11,6 @@ use crate::{
     screen_draw::{self as d, Draw, Measure, TextField},
     text::{self, ClickEvent, Style, Text},
 };
-#[cfg(target_os = "android")]
-#[path = "../../../mods/official/chatheads/mixins/chatheads/shift.rs"]
-pub mod native_chatheads_layout;
-
 
 #[cfg(test)]
 #[path = "chat_tests.rs"]
@@ -664,8 +660,6 @@ impl Chat {
     /// open the restricted prompt above the lines.
     pub fn draw(&self, batch: &mut HudBatch, atlas: &HudAtlas, ticks: u64, focused: bool) {
         let draws = self.layout(batch.height as i32, ticks, focused);
-        #[cfg(target_os = "android")]
-        let draws = native_chatheads_layout::shifted(draws);
         hud_layout::paint(batch, atlas, &draws);
         if focused && self.abilities.any_restriction() {
             let prompt = self.restricted_prompt(&atlas.font, batch.height as i32);

@@ -53,9 +53,6 @@ pub mod logging;
 pub mod menu_blur;
 pub mod mesher;
 pub mod minimap;
-#[cfg(target_os = "android")]
-#[path = "../../../mods/official/connected-textures/src/native_connected_textures.rs"]
-pub mod native_connected_textures;
 pub mod mipmap;
 pub mod mod_browser;
 pub mod mod_list;

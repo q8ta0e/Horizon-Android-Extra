@@ -95,11 +95,17 @@ mod basic_hud_pickup_data;
 #[path = "../../../mods/official/visuality-horizon/mixins/visuality_horizon/game_glue.rs"]
 mod visuality_horizon;
 #[cfg(target_os = "android")]
-#[path = "../../../mods/official/appleskin-horizon/mixins/appleskin_horizon/runtime.rs"]
-mod mod_appleskin;
+#[path = "../../../mods/official/appleskin/mixins/appleskin/runtime.rs"]
+pub(crate) mod official_appleskin;
 #[cfg(target_os = "android")]
-#[path = "../../../mods/official/appleskin-horizon/mixins/appleskin_horizon/glue.rs"]
-mod mod_appleskin_glue;
+#[path = "../../../mods/official/appleskin/mixins/appleskin/icons.rs"]
+pub(crate) mod official_appleskin_icons;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/appleskin/mixins/appleskin/hunger.rs"]
+mod official_appleskin_hunger;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/appleskin/mixins/appleskin/bar.rs"]
+mod official_appleskin_bar;
 #[cfg(target_os = "android")]
 #[path = "../../../mods/official/freecam/mixins/freecam/runtime.rs"]
 mod freecam;
@@ -121,12 +127,6 @@ mod waypoints_mod;
 #[cfg(target_os = "android")]
 #[path = "../../../mods/official/waypoints/android.rs"]
 pub(super) mod waypoints_hooks;
-#[cfg(target_os = "android")]
-#[path = "../../../mods/official/punchy/mixins/punchy/runtime.rs"]
-mod punchy;
-#[cfg(target_os = "android")]
-#[path = "../../../mods/official/punchy/mixins/punchy/geometry.rs"]
-mod punchy_geometry;
 #[cfg(target_os = "android")]
 #[path = "../../../mods/official/armorhud/mixins/armorhud/runtime.rs"]
 mod armorhud;
@@ -13463,10 +13463,6 @@ impl Game<'_> {
     /// both hands in view space, converted to camera-relative world space.
     fn hand_geometry(&mut self, alpha: f64) -> Vec<Vertex> {
         #[cfg(target_os = "android")]
-        if let Some(punchy_out) = android_bundled::punchy_hand_geometry(self, alpha) {
-            return punchy_out;
-        }
-
         let mut out = Vec::new();
         // GameRenderer.renderItemInHand: F1 hides the hand with the HUD.
         if self.spectator()

@@ -3,6 +3,9 @@
 //! adds one for every `ClientboundTakeItemEntityPacket`), drawn with the render
 //! state it had when it was taken (`extractEntity(from, 1.0F)`).
 use super::Game;
+
+#[cfg(target_os = "android")]
+include!("../../../../mods/official/basic-hud/mixins/basic_hud/pickup_local.rs");
 use horizon_client::{
     entities::{ExperienceOrb, ItemEntity},
     projectiles::Projectile,
@@ -106,6 +109,8 @@ impl Game<'_> {
     /// `handleTakeItemEntity`: `particleEngine.add(new ItemPickupParticle(...))` when the
     /// collector is known; it joins the group at the end of the next particle tick.
     pub(super) fn add_pickup(&mut self, taken: Taken, collector: Collector) {
+        #[cfg(target_os = "android")]
+        basic_hud_pickup_local(self, &taken, collector);
         if let Some(target) = self.collector_target(collector) {
             self.add_pickup_toward(taken, collector, target);
         }

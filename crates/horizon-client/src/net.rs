@@ -6,13 +6,6 @@
 //! Online-mode servers need the Microsoft account the launcher signed in
 //! (crate::auth): the login joins the server through the session service and
 //! encrypts the connection (ClientHandshakePacketListenerImpl.handleHello).
-
-#[cfg(target_os = "android")]
-#[path = "../../../mods/official/basic-hud/mixins/basic_hud/pickup_packets.rs"]
-pub mod basic_hud_pickup_packets;
-#[cfg(target_os = "android")]
-include!("../../../mods/official/basic-hud/mixins/basic_hud/pickup_poll.rs");
-
 use crate::auth::AuthSession;
 use horizon_protocol::{
     PROTOCOL_VERSION,
@@ -255,10 +248,7 @@ impl Session {
     }
     /// Everything received since the last poll.
     pub fn poll(&self) -> Vec<Event> {
-        let events: Vec<Event> = self.events.try_iter().collect();
-        #[cfg(target_os = "android")]
-        let events = basic_hud_pickup_poll(events, self);
-        events
+        self.events.try_iter().collect()
     }
     /// Send a play packet; silently dropped once the connection is gone,
     /// and while the server has the connection back in configuration (a

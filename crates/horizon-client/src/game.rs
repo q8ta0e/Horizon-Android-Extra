@@ -62,36 +62,6 @@ mod itemnew;
 #[path = "../../../mods/official/itemnew/mixins/itemnew/native.rs"]
 mod itemnew_native;
 #[cfg(target_os = "android")]
-#[path = "../../../mods/official/basic-hud/mixins/basic_hud/runtime.rs"]
-mod basic_hud;
-#[cfg(target_os = "android")]
-#[path = "../../../mods/official/basic-hud/mixins/basic_hud/players.rs"]
-mod basic_hud_players;
-#[cfg(target_os = "android")]
-#[path = "../../../mods/official/basic-hud/mixins/basic_hud/i18n.rs"]
-mod basic_hud_i18n;
-#[cfg(target_os = "android")]
-#[path = "../../../mods/official/basic-hud/mixins/basic_hud/data_logic.rs"]
-mod basic_hud_logic;
-#[cfg(target_os = "android")]
-#[path = "../../../mods/official/basic-hud/mixins/basic_hud/data.rs"]
-mod basic_hud_data;
-#[cfg(target_os = "android")]
-#[path = "../../../mods/official/basic-hud/mixins/basic_hud/render.rs"]
-mod basic_hud_render;
-#[cfg(target_os = "android")]
-#[path = "../../../mods/official/basic-hud/mixins/basic_hud/editor.rs"]
-mod basic_hud_editor;
-#[cfg(target_os = "android")]
-#[path = "../../../mods/official/basic-hud/mixins/basic_hud/tab.rs"]
-mod basic_hud_tab;
-#[cfg(target_os = "android")]
-#[path = "../../../mods/official/basic-hud/mixins/basic_hud/recent_pickups.rs"]
-mod basic_hud_recent_pickups;
-#[cfg(target_os = "android")]
-#[path = "../../../mods/official/basic-hud/mixins/basic_hud/pickup_data.rs"]
-mod basic_hud_pickup_data;
-#[cfg(target_os = "android")]
 #[path = "../../../mods/official/visuality-horizon/mixins/visuality_horizon/game_glue.rs"]
 mod visuality_horizon;
 #[cfg(target_os = "android")]
@@ -107,20 +77,11 @@ mod official_appleskin_hunger;
 #[path = "../../../mods/official/appleskin/mixins/appleskin/bar.rs"]
 mod official_appleskin_bar;
 #[cfg(target_os = "android")]
-#[path = "../../../mods/official/freecam/mixins/freecam/runtime.rs"]
-mod freecam;
-#[cfg(target_os = "android")]
-#[path = "../../../mods/official/freecam/android.rs"]
-pub(crate) mod freecam_hooks;
-#[cfg(target_os = "android")]
 #[path = "../../../mods/official/freelook/mixins/freelook/runtime.rs"]
 mod freelook;
 #[cfg(target_os = "android")]
 #[path = "../../../mods/official/freelook/android.rs"]
 pub(super) mod freelook_hooks;
-#[cfg(target_os = "android")]
-#[path = "../../../mods/official/gyro/android.rs"]
-pub(super) mod gyro_hooks;
 #[cfg(target_os = "android")]
 #[path = "../../../mods/official/waypoints/mixins/waypoints/runtime.rs"]
 mod waypoints_mod;
@@ -7695,18 +7656,6 @@ impl Game<'_> {
     /// an active window, as it cannot grab the real one.
     fn apply_mouse_look(&mut self) {
         #[cfg(target_os = "android")]
-        {
-            // Freelook owns mouse look while its hold key is active; Gyro takes over otherwise.
-            if self.native_on(freelook::ID) {
-                if let std::ops::ControlFlow::Break(()) = freelook_hooks::mouse(self) {
-                    return;
-                }
-            }
-            if self.native_on(horizon_client::gyro::ID) && !freelook::held() {
-                gyro_hooks::mouse_look(self);
-                return;
-            }
-        }
         let look = self.look_options();
         let time = self.started.elapsed().as_secs_f64();
         let pointer = self.captured || self.agent_pointer;

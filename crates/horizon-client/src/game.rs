@@ -55,8 +55,12 @@ mod agent;
 mod agent_settings;
 mod allays;
 mod android_bundled;
-
-// Static mod modules restored from Horizon 0.7.9 and Starling Extra 0.8.0.
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/itemnew/mixins/itemnew/runtime.rs"]
+mod itemnew;
+#[cfg(target_os = "android")]
+#[path = "../../../mods/official/itemnew/mixins/itemnew/native.rs"]
+mod itemnew_native;
 #[cfg(target_os = "android")]
 #[path = "../../../mods/official/basic-hud/mixins/basic_hud/runtime.rs"]
 mod basic_hud;
@@ -159,7 +163,6 @@ mod native_rightharvest;
 #[cfg(target_os = "android")]
 #[path = "../../../mods/official/veinminer/mixins/veinminer/runtime.rs"]
 mod veinminer;
-
 #[cfg(target_os = "android")]
 mod android_input;
 mod armor_stands;
@@ -7700,6 +7703,19 @@ impl Game<'_> {
     /// An agent moving the mouse (`mouse-move`) counts as a grabbed pointer in
     /// an active window, as it cannot grab the real one.
     fn apply_mouse_look(&mut self) {
+        #[cfg(target_os = "android")]
+        {
+            // Freelook owns mouse look while its hold key is active; Gyro takes over otherwise.
+            if self.native_on(freelook::ID) {
+                if let std::ops::ControlFlow::Break(()) = freelook_hooks::mouse(self) {
+                    return;
+                }
+            }
+            if self.native_on(horizon_client::gyro::ID) && !freelook::held() {
+                gyro_hooks::mouse_look(self);
+                return;
+            }
+        }
         let look = self.look_options();
         let time = self.started.elapsed().as_secs_f64();
         let pointer = self.captured || self.agent_pointer;
@@ -13446,6 +13462,11 @@ impl Game<'_> {
     /// FirstPersonHandsAndItemsRenderer: the right arm or the held items of
     /// both hands in view space, converted to camera-relative world space.
     fn hand_geometry(&mut self, alpha: f64) -> Vec<Vertex> {
+        #[cfg(target_os = "android")]
+        if let Some(punchy_out) = android_bundled::punchy_hand_geometry(self, alpha) {
+            return punchy_out;
+        }
+
         let mut out = Vec::new();
         // GameRenderer.renderItemInHand: F1 hides the hand with the HUD.
         if self.spectator()

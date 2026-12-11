@@ -4498,21 +4498,119 @@ fn draw_m3_swatch_chip(
     }
 }
 
-/// Snaps a dragged button's normalized center to the fixed 0.025 grid.
-/// Magnetic alignment with neighboring controls is intentionally disabled so
-/// buttons can be positioned independently.
-pub fn snap_button_to_grid(
+/// Snaps a dragged button's normalized `center` (`[cx, cy]`) to neighboring buttons' edges/centers
+/// (so buttons stick flush right beside each other with zero gap or align cleanly on shared edges)
+/// and falls back to the `0.025` grid per axis when `snap_to_grid` is enabled.
+pub fn snap_button_to_neighbors_and_grid(
     tc: &crate::touch::TouchControls,
+    ed: &crate::touch::Editor,
     raw_center: [f32; 2],
-) -> [f32; 2] {
+    size: [f32; 2],
+) -> ([f32; 2], Option<f32>, Option<f32>) {
+    use crate::touch::{Control, ControlStyle};
     if !tc.settings.snap_to_grid {
-        return raw_center;
+        return (raw_center, None, None);
+    }
+    let aspect = tc.aspect();
+    let [mut cx, mut cy] = raw_center;
+    let [rw, rh] = [size[0].max(0.02), size[1].max(0.02)];
+    let (hw, hh) = (rw * 0.5, rh * 0.5);
+
+    let mut neighbors: Vec<[f32; 4]> = Vec::with_capacity(24);
+    for c in Control::ALL {
+        if tc.settings.control_style == ControlStyle::GoyControl && c != Control::Move {
+            continue;
+        }
+        if ed.selected_custom.is_none() && ed.selected == Some(c) {
+            continue;
+        }
+        if !tc.visible(c) && !ed.show_hidden {
+            continue;
+        }
+        neighbors.push(tc.placement(c).rect(aspect));
+    }
+    for (i, _) in tc.settings.custom_buttons.iter().enumerate() {
+        if ed.selected_custom == Some(i) {
+            continue;
+        }
+        neighbors.push(tc.custom_placement(i).rect(aspect));
     }
 
-    [
-        (raw_center[0] * 40.0).round() / 40.0,
-        (raw_center[1] * 40.0).round() / 40.0,
-    ]
+    const SNAP_THRESH: f32 = 0.018;
+    let mut best_dx = SNAP_THRESH;
+    let mut snap_x: Option<(f32, f32)> = None;
+    let mut best_dy = SNAP_THRESH;
+    let mut snap_y: Option<(f32, f32)> = None;
+
+    // Screen center alignment
+    if (cx - 0.5).abs() < best_dx {
+        best_dx = (cx - 0.5).abs();
+        snap_x = Some((0.5, 0.5));
+    }
+    if (cy - 0.5).abs() < best_dy {
+        best_dy = (cy - 0.5).abs();
+        snap_y = Some((0.5, 0.5));
+    }
+
+    for [nx, ny, nw, nh] in neighbors {
+        let ncx = nx + nw * 0.5;
+        let ncy = ny + nh * 0.5;
+        let near_y = (cy - ncy).abs() <= (hh + nh * 0.5 + 0.12);
+        let near_x = (cx - ncx).abs() <= (hw + nw * 0.5 + 0.12);
+
+        // Stick flush right beside neighbor (left-to-right or right-to-left) + edge/center alignment
+        let x_candidates: [(f32, f32, bool); 5] = [
+            (nx + nw + hw, nx + nw, near_y), // dragged left edge sticks to neighbor right edge
+            (nx - hw, nx, near_y),           // dragged right edge sticks to neighbor left edge
+            (nx + hw, nx, true),             // left edges aligned
+            (nx + nw - hw, nx + nw, true),   // right edges aligned
+            (ncx, ncx, true),                // horizontal centers aligned
+        ];
+        for (cand_cx, guide_x, allowed) in x_candidates {
+            if allowed {
+                let d = (cx - cand_cx).abs();
+                if d < best_dx {
+                    best_dx = d;
+                    snap_x = Some((cand_cx, guide_x));
+                }
+            }
+        }
+
+        // Stick flush above/below neighbor (top-to-bottom or bottom-to-top) + edge/center alignment
+        let y_candidates: [(f32, f32, bool); 5] = [
+            (ny + nh + hh, ny + nh, near_x), // dragged top edge sticks to neighbor bottom edge
+            (ny - hh, ny, near_x),           // dragged bottom edge sticks to neighbor top edge
+            (ny + hh, ny, true),             // top edges aligned
+            (ny + nh - hh, ny + nh, true),   // bottom edges aligned
+            (ncy, ncy, true),                // vertical centers aligned
+        ];
+        for (cand_cy, guide_y, allowed) in y_candidates {
+            if allowed {
+                let d = (cy - cand_cy).abs();
+                if d < best_dy {
+                    best_dy = d;
+                    snap_y = Some((cand_cy, guide_y));
+                }
+            }
+        }
+    }
+
+    let guide_x = if let Some((scx, gx)) = snap_x {
+        cx = scx;
+        Some(gx)
+    } else {
+        cx = (cx * 40.0).round() / 40.0;
+        None
+    };
+    let guide_y = if let Some((scy, gy)) = snap_y {
+        cy = scy;
+        Some(gy)
+    } else {
+        cy = (cy * 40.0).round() / 40.0;
+        None
+    };
+
+    ([cx, cy], guide_x, guide_y)
 }
 
 pub fn draw_hud_editor(
@@ -4762,8 +4860,19 @@ pub fn draw_hud_editor(
         }
     }
 
-    // 5. Draw the 8 Interactive Corner/Edge Resize Handles around Selected Component
+    // 5. Draw Magnetic Snap Guides & 8 Interactive Corner/Edge Resize Handles around Selected Component
     if let Some(([rx, ry, rw, rh], sel_name)) = selected_rect_and_title {
+        if tc.settings.snap_to_grid {
+            let norm_c = [(rx + rw * 0.5) / w.max(1.0), (ry + rh * 0.5) / h.max(1.0)];
+            let norm_s = [rw / w.max(1.0), rh / h.max(1.0)];
+            let (_, gx, gy) = snap_button_to_neighbors_and_grid(tc, ed, norm_c, norm_s);
+            if let Some(sx) = gx {
+                ui.fill(sx * w - 0.75, 0.0, 1.5, h, color::with_alpha(accent, 0.75));
+            }
+            if let Some(sy) = gy {
+                ui.fill(0.0, sy * h - 0.75, w, 1.5, color::with_alpha(accent, 0.75));
+            }
+        }
         ui.stroke_rounded(rx - 2.0, ry - 2.0, rw + 4.0, rh + 4.0, 6.0, 1.5, accent);
         let handles = [
             (rx - 4.5, ry - 4.5, 9.0, 9.0),
@@ -7045,8 +7154,21 @@ pub fn touch_hud_editor(
                                 center[0] = 1.0 - center[0];
                             }
                             let mode_idx = tc.settings.mode.index();
+                            let [_, _, cur_rw, cur_rh] = if let Some(idx) = ed.selected_custom {
+                                tc.custom_placement(idx).rect(aspect)
+                            } else if let Some(c) = ed.selected {
+                                tc.placement(c).rect(aspect)
+                            } else {
+                                [0.0, 0.0, 0.12, 0.12]
+                            };
                             if tc.settings.snap_to_grid {
-                                center = snap_button_to_grid(tc, center);
+                                let (snapped, _, _) = snap_button_to_neighbors_and_grid(
+                                    tc,
+                                    &ed,
+                                    center,
+                                    [cur_rw, cur_rh],
+                                );
+                                center = snapped;
                             }
                             if let Some(idx) = ed.selected_custom {
                                 if let Some(btn) = tc.settings.custom_buttons.get_mut(idx) {

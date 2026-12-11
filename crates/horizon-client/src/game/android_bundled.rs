@@ -12,6 +12,7 @@
 
 use super::*;
 use super::native_hooks::*;
+
 use horizon_core::position::BlockPos;
 use horizon_world::chunk::BlockState;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -20,6 +21,21 @@ use std::io::{Cursor, Read};
 use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
+
+#[cfg(target_os = "android")]
+include!("../../../../mods/official/basic-hud/mixins/basic_hud/list.rs");
+#[cfg(target_os = "android")]
+include!("../../../../mods/official/basic-hud/mixins/basic_hud/settings.rs");
+#[cfg(target_os = "android")]
+include!("../../../../mods/official/basic-hud/mixins/basic_hud/click.rs");
+#[cfg(target_os = "android")]
+include!("../../../../mods/official/basic-hud/mixins/basic_hud/hud.rs");
+#[cfg(target_os = "android")]
+include!("../../../../mods/official/basic-hud/mixins/basic_hud/tick.rs");
+#[cfg(target_os = "android")]
+include!("../../../../mods/official/basic-hud/mixins/basic_hud/frame.rs");
+#[cfg(target_os = "android")]
+include!("../../../../mods/official/basic-hud/mixins/basic_hud/key.rs");
 
 // AppleSkin is bundled as a fixed native module, alongside the existing
 #[cfg(target_os = "android")]
@@ -991,6 +1007,7 @@ pub(super) fn native_key(game: &mut Game<'_>, key: &str, pressed: bool) {
         super::freelook_hooks::key(&mut *game, key, pressed);
         super::waypoints_hooks::key(&mut *game, key, pressed);
         armorhud_key(&mut *game, key, pressed);
+        basic_hud_key(&mut *game, key, pressed);
         open_customhud_settings(&mut *game, key, pressed);
     }
 
@@ -1093,6 +1110,7 @@ pub(super) fn native_mods(game: &mut Game<'_>, mods: &mut Vec<NativeMod>) {
         official_appleskin_listed(&mut *mods);
         armorhud_listed(&mut *mods);
         resourcify_listed(&mut *mods);
+        basic_hud_listed(&mut *mods, &mut *game);
         visuality_listed(&mut *mods);
         super::freelook_hooks::list(&mut *mods);
         super::waypoints_hooks::list(&mut *mods);
@@ -1131,6 +1149,7 @@ pub(super) fn native_settings(game: &mut Game<'_>, mod_id: &str, buttons: &mut V
         official_appleskin_page(&mut *game, mod_id, &mut *buttons);
         super::waypoints_hooks::settings(&mut *game, mod_id, &mut *buttons);
         armorhud_page(&mut *game, mod_id, &mut *buttons);
+        basic_hud_page(&mut *game, mod_id, &mut *buttons);
         visuality_page(&mut *game, mod_id, &mut *buttons);
         carryblock_page(&mut *game, mod_id, &mut *buttons);
         customhud_settings(&*game, mod_id, &mut *buttons);
@@ -1358,6 +1377,7 @@ pub(super) fn native_settings_click(game: &mut Game<'_>, mod_id: &str, button: u
         official_appleskin_click(&mut *game, mod_id, button);
         super::waypoints_hooks::settings_click(&mut *game, mod_id, button);
         armorhud_click(&mut *game, mod_id, button);
+        basic_hud_click(&mut *game, mod_id, button);
         visuality_click(&mut *game, mod_id, button);
         carryblock_click(&mut *game, mod_id, button);
         customhud_settings_click(&mut *game, mod_id, button);
@@ -1673,6 +1693,7 @@ pub(super) fn native_frame(game: &mut Game<'_>, elapsed: Duration) {
         super::freelook_hooks::frame(&mut *game);
         super::waypoints_hooks::frame(&mut *game);
         resourcify_frame(&mut *game);
+        basic_hud_frame(&mut *game, elapsed);
         visuality_frame(&mut *game);
     }
 }
@@ -1752,6 +1773,7 @@ pub(super) fn native_tick(game: &mut Game<'_>) {
     #[cfg(target_os = "android")]
     {
         visuality_tick(&mut *game);
+        basic_hud_tick(&mut *game);
         carryblock_tick(&mut *game);
         itemnew_tick(&mut *game);
     }
@@ -1921,6 +1943,7 @@ pub(super) fn native_hud(
         armorhud_hud(game, batch, corners);
         carryblock_hud(game, batch, corners);
         draw_customhud(game, batch);
+        basic_hud_draw(game, batch, corners);
     }
     ensure_dynamic_mods_loaded(game, false);
     use horizon_client::extras::Corner;

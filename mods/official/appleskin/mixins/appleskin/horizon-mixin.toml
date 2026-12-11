@@ -33,7 +33,7 @@ source = "bar.rs"
 [[injection]]
 id = "hud"
 kind = "HEAD"
-target = "horizon_client::game::native_hooks::Game<'_>::native_gui_layer_pre"
+target = "horizon_client::game::native_hooks::Game<'_>::native_gui_layer_player"
 helper = "hud.rs"
 bindings = [
   { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
